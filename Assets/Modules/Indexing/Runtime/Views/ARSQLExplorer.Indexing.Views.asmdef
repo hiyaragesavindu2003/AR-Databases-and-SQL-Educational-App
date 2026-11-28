@@ -1,0 +1,4 @@
+{
+    "name": "ARSQLExplorer.Indexing.Views",
+    "references": ["ARSQLExplorer.Indexing", "ARSQLExplorer.SQLJoin", "ARSQLExplorer.SQLJoin.Views", "Unity.TextMeshPro", "UnityEngine.UI"]
+}

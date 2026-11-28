@@ -1,0 +1,6 @@
+{
+    "name": "ARSQLExplorer.Indexing.EditorTests",
+    "references": ["ARSQLExplorer.Indexing"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

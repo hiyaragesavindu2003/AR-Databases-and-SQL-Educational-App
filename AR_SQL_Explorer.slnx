@@ -8,4 +8,7 @@
   <Project Path="ARSQLExplorer.Normalization.EditorTests.csproj" />
   <Project Path="ARSQLExplorer.Normalization.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="ARSQLExplorer.Indexing.csproj" />
+  <Project Path="ARSQLExplorer.Indexing.Views.csproj" />
+  <Project Path="ARSQLExplorer.Indexing.EditorTests.csproj" />
 </Solution>
