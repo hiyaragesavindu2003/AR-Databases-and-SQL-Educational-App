@@ -60,6 +60,12 @@ Manual Play Mode checks at 1920x1080 and 1280x720:
 5. Test all prediction answers, repeated Next Step after completion, Show All, repeated Reset and switching targets mid-playback. No stale pointer, duplicate rows or extra controls should appear.
 6. Confirm text, panels, result labels and the complete index fit at 16:9. Check tree edges and the green pointer are visible with the project's current URP pipeline.
 
-This is a first desktop lesson. Android AR placement, mobile layout, narration/subtitles, persisted assessments and menu integration are not implemented here. Standalone tests and compilation do not verify Unity rendering or Android behavior.
+### Verification performed
+
+Unity 6000.6.6f1: all 29 EditMode tests on this branch passed (19 SQL JOIN + 10 indexing cases). Actual Play Mode inspection at 1280x720 verified all nine buttons, the 104 -> 106 -> 107 traversal and separate row fetch, all three query results/counts, reset, query switching, prediction feedback, visible connection lines and the complete layout. No red Console errors or warnings were observed during this run. This is not an exhaustive stress test or Android verification.
+
+The visualization root declares GameObject serializedVersion 6, and the desktop camera opts out of XR locally. Original AR scenes and global XR settings are unchanged. Keep Game view zoom fitted to the window; excess zoom crops the preview even when the layout itself fits.
+
+This is a first desktop lesson. Android AR placement, mobile layout, narration/subtitles, persisted assessments and menu integration are not implemented here.
 
 AI assistance: implemented with OpenAI Codex. Review and understand the code, disclose assistance in the assignment, and obtain lecturer review before learner testing.
