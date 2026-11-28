@@ -1,8 +1,11 @@
 ﻿<Solution>
   <Project Path="ARSQLExplorer.SQLJoin.csproj" />
   <Project Path="ARSQLExplorer.SQLJoin.Views.csproj" />
+  <Project Path="ARSQLExplorer.Transactions.Views.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="ARSQLExplorer.Transactions.EditorTests.csproj" />
   <Project Path="ARSQLExplorer.SQLJoin.EditorTests.csproj" />
   <Project Path="ARSQLExplorer.SQLJoin.AR.csproj" />
+  <Project Path="ARSQLExplorer.Transactions.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
 </Solution>
