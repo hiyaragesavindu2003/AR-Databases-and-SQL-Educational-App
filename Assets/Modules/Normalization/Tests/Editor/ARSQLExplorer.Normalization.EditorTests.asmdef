@@ -1,0 +1,6 @@
+{
+    "name": "ARSQLExplorer.Normalization.EditorTests",
+    "references": ["ARSQLExplorer.Normalization"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

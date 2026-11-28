@@ -1,0 +1,5 @@
+{
+    "name": "ARSQLExplorer.Normalization",
+    "rootNamespace": "ARSQLExplorer.Normalization",
+    "noEngineReferences": true
+}

@@ -1,0 +1,5 @@
+{
+    "name": "ARSQLExplorer.Normalization.Views",
+    "rootNamespace": "ARSQLExplorer.Normalization",
+    "references": ["ARSQLExplorer.Normalization", "ARSQLExplorer.SQLJoin", "ARSQLExplorer.SQLJoin.Views", "Unity.TextMeshPro", "UnityEngine.UI"]
+}
