@@ -4,5 +4,8 @@
   <Project Path="Assembly-CSharp.csproj" />
   <Project Path="ARSQLExplorer.SQLJoin.EditorTests.csproj" />
   <Project Path="ARSQLExplorer.SQLJoin.AR.csproj" />
+  <Project Path="ARSQLExplorer.Normalization.Views.csproj" />
+  <Project Path="ARSQLExplorer.Normalization.EditorTests.csproj" />
+  <Project Path="ARSQLExplorer.Normalization.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
 </Solution>
