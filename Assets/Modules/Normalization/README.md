@@ -42,6 +42,10 @@ Manual checks at 1920x1080 and 1280x720:
 
 ## Current scope
 
-This is the first desktop implementation of Module 3, not a completed Android AR module. AR placement, narration/subtitles, mobile layout, animated decomposition, persistent assessment, menu integration and broader learner evaluation remain future stages. No AR/profile/graphics settings are changed. Real Unity rendering and Android behavior require runtime verification.
+Unity 6000.6.6f1 verification: all 28 EditMode tests on this branch passed (19 SQL JOIN + 9 normalisation cases). Actual Play Mode inspection at 1280x720 verified all five lesson stages, all five buttons, both dependency highlights, correct/incorrect answer feedback, Reset, Show 3NF, the four final tables and readable SQL. No red Console errors or warnings were observed during this run. This does not cover all resolutions, stress testing or Android behavior.
+
+The visualization root declares GameObject serializedVersion 6, and the desktop camera opts out of XR locally. Global XR settings and original AR scenes are unchanged. Fit the Game view zoom to its window; excessive preview zoom can crop otherwise correctly positioned controls.
+
+This is the first desktop implementation of Module 3, not a completed Android AR module. AR placement, narration/subtitles, mobile layout, animated decomposition, persistent assessment, menu integration and broader learner evaluation remain future stages. No AR/profile/graphics settings are changed.
 
 Implementation was developed with AI assistance (OpenAI Codex). Review the code and learning content, disclose assistance in the assignment, and obtain lecturer review before learner evaluation. Do not present standalone tests as Unity or Android runtime verification.
