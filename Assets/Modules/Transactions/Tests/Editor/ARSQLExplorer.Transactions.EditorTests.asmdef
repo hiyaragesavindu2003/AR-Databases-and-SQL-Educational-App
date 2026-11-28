@@ -1,0 +1,6 @@
+{
+    "name": "ARSQLExplorer.Transactions.EditorTests",
+    "references": ["ARSQLExplorer.Transactions"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}
