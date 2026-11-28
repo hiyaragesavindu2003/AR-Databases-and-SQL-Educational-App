@@ -57,6 +57,12 @@ Manual Play Mode checks at 1920x1080 and 1280x720:
 6. Repeatedly restart, use Show All and switch scenarios mid-playback. Check there are no duplicate tables, rows, controls, stale colors or accumulated journal entries.
 7. Verify all panels and the fourth journal row remain within the central 16:9 view. Labels should explain the state without depending on color alone.
 
-This is the first desktop lesson. Android AR placement, mobile layout, narration/subtitles, persistent assessment and navigation/menu integration are not included. Compilation, static references and standalone model tests do not verify Unity rendering or Android behavior.
+### Verification performed
+
+Unity 6000.6.6f1: all 31 EditMode tests on this branch passed (19 SQL JOIN + 12 transaction cases). Actual Play Mode inspection at 1280x720 verified all eight buttons, the four successful transfer stages, failure/Show All, restart, scenario switching, manual rollback after BEGIN, prediction feedback, three tables and readable SQL. No red Console errors were observed. These checks do not cover every manual case listed above or Android behavior.
+
+The visualization root now declares GameObject serializedVersion 6, restoring its name and avoiding an old-format import warning. The desktop camera opts out of XR locally; global XR settings and AR scenes are unchanged. AR Foundation emitted duplicate XRSimulation subsystem-registration warnings on re-entering Play Mode; this package-level behavior remains unresolved and was not suppressed.
+
+This is the first desktop lesson. Android AR placement, mobile layout, narration/subtitles, persistent assessment and navigation/menu integration are not included.
 
 AI assistance: developed with OpenAI Codex. Review and understand the implementation, disclose assistance in the assignment, and obtain lecturer review before learner evaluation.
