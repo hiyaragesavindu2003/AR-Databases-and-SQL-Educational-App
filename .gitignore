@@ -8,3 +8,13 @@
 .vs/
 *.csproj
 *.sln
+
+# Unity Android native build intermediates
+/.utmp/
+
+# Local integration checkout and batch-mode test output
+/Integration.slnx
+/*.log
+/navigation.xml
+/play.xml
+/results.xml

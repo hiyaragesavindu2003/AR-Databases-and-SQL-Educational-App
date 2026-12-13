@@ -1,0 +1,5 @@
+{
+    "name": "ARSQLExplorer.Transactions",
+    "rootNamespace": "ARSQLExplorer.Transactions",
+    "noEngineReferences": true
+}

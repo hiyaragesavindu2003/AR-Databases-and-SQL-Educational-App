@@ -6,8 +6,29 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/Scenes/Home.unity
+    guid: a73c362fe43943a786f3a51aa26695c4
+  - enabled: 1
+    path: Assets/Scenes/StudentTable_AR.unity
+    guid: 9365c3b7059f4d03ab55dff079642212
+  - enabled: 1
+    path: Assets/Scenes/SQLJoin_AR.unity
+    guid: 280c350757cb465195ef94f1bd473791
+  - enabled: 1
+    path: Assets/Scenes/Normalization_EditorTest.unity
+    guid: 7da9b94e18e34b8a9d9bc777f300e820
+  - enabled: 1
+    path: Assets/Scenes/Indexing_EditorTest.unity
+    guid: 66ca62016d8942ceb2645ba57be07a35
+  - enabled: 1
+    path: Assets/Scenes/Transactions_EditorTest.unity
+    guid: 615d136588fa4901809340b21d282824
+  - enabled: 1
+    path: Assets/Scenes/LessonAR.unity
+    guid: 5f0220deb62a48a6a03cc34bfd82965d
+  - enabled: 1
+    path: Assets/Scenes/SQLJoin_EditorTest.unity
+    guid: 5e9a3aa4d6034df4838cb56f474e306c
   m_configObjects:
     UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: b8cbcb7e009e2d24596cf5d8d116e76c, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
