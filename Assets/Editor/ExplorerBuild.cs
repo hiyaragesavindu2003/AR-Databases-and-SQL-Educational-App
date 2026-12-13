@@ -7,6 +7,15 @@ using UnityEngine;
 
 public static class ExplorerBuild
 {
+    [MenuItem("Explorer/Play Home")]
+    public static void PlayHome()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode ||
+            !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        EditorSceneManager.OpenScene("Assets/Scenes/Home.unity");
+        EditorApplication.EnterPlaymode();
+    }
+
     public static void Android()
     {
         var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
