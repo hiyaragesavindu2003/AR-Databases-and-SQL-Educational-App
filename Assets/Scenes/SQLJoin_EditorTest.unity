@@ -689,6 +689,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 795ec52c471242f18ec3b30408ed7c60, type: 3}
   m_Name:
   m_EditorClassIdentifier: ARSQLExplorer.SQLJoin.Views::ARSQLExplorer.SQLJoin.SQLJoinController
+  useMobileLayout: 1
   resultTable: {fileID: 5032}
   studentsTable: {fileID: 5012}
   marksTable: {fileID: 5022}
