@@ -6,7 +6,9 @@ In each lesson, **Menu** returns to the lesson picker. **Home** returns to the o
 
 ## AR on Android
 
-Use an ARCore-capable Android device with camera permission. Hold the phone in landscape. Scan a well-lit, textured table or floor and tap an unobstructed area of the camera view. For normalization, indexing and transactions, **Move** lets you place the board again while keeping your lesson progress.
+Use an ARCore-capable Android device with camera permission. Hold the phone in landscape. Scan a well-lit, textured table or floor and tap an unobstructed area of the camera view.
+
+In all five AR lessons, the board faces the camera after placement. Tap **Focus** to fit it between the controls and follow the phone. Tap **Anchor** to return it to the original spot. Both actions preserve the current step. In normalization, indexing and transactions, **Move** lets you choose a new surface without restarting the lesson.
 
 The first two modules use their own AR scenes. Modules 3–5 share **LessonAR** as an additive camera and tracking scene. Their existing lesson scenes support both screen and AR modes. Keep **Home** first in the build scene list.
 
@@ -27,6 +29,7 @@ The build entry point checks the configured scenes for missing scripts and write
 
 - Check the picker and lesson controls in landscape, including devices with display cutouts.
 - Place the student table and tap a key and an ordinary cell. Check that their explanations differ.
+- Look down at the board, tap **Focus**, then turn away from the surface. Confirm the board stays visible and **Anchor** returns it to its original spot.
 - Try each JOIN and check matched and unmatched rows.
 - Step through normalization, move the board and confirm the current step remains visible.
 - Compare scan and tree counters for each search target.

@@ -173,14 +173,8 @@ namespace ARSQLExplorer.SQLJoin
             selectedType = type;
             playback = new JoinPlayback(JoinCalculator.Calculate(JoinDemoData.Students, JoinDemoData.Marks, type));
             string name = Names[(int)type];
-            query.text = useMobileLayout
-                ? "SELECT s.Student_ID, s.Name,\n"
-                    + "  m.Student_ID, m.Subject, m.Score\n"
-                    + "FROM Students AS s\n"
-                    + name + " Marks AS m\n"
-                    + "  ON s.Student_ID = m.Student_ID;"
-                : "SELECT s.Student_ID, s.Name, m.Student_ID, m.Subject, m.Score\n"
-                    + "FROM Students AS s " + name + " Marks AS m ON s.Student_ID = m.Student_ID;";
+            query.text = "SELECT s.Student_ID, s.Name, m.Student_ID, m.Subject, m.Score\n"
+                + "FROM Students AS s " + name + " Marks AS m ON s.Student_ID = m.Student_ID;";
             for (int i = 0; i < buttons.Length; i++)
                 buttons[i].GetComponent<Image>().color = i == (int)type
                     ? new Color(0.08f, 0.48f, 0.58f) : new Color(0.16f, 0.23f, 0.32f);
@@ -266,6 +260,11 @@ namespace ARSQLExplorer.SQLJoin
             resultTable.ShowResults(new JoinResult[0]);
             explanation.text = Names[(int)selectedType] + " ready. Next Step examines one result at a time; Show All displays the complete result.";
             UpdateStatus();
+        }
+
+        public void ShowPlacementHint(string message)
+        {
+            if (uiInitialized && !IsBound) explanation.text = message;
         }
 
         private void UpdateStatus()

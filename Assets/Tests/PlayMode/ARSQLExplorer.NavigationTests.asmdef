@@ -1,5 +1,5 @@
 {
     "name": "ARSQLExplorer.NavigationTests",
-    "references": ["UnityEngine.UI"],
+    "references": ["UnityEngine.UI", "Unity.TextMeshPro"],
     "optionalUnityReferences": ["TestAssemblies"]
 }

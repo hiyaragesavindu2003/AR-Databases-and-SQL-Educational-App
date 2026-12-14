@@ -9,6 +9,7 @@ using UnityEngine.XR.ARSubsystems;
 
 namespace ARSQLExplorer.SQLJoin
 {
+    [DefaultExecutionOrder(-10)] // Position tables before the controller updates connection lines.
     public sealed class SQLJoinARPlacement : MonoBehaviour
     {
         public enum PlacementState { Scanning, PlacementPending, Placed }
@@ -26,6 +27,49 @@ namespace ARSQLExplorer.SQLJoin
         private readonly List<RaycastResult> uiHits = new List<RaycastResult>();
         private ARAnchor placedAnchor;
         private SQLJoinVisualization placedVisualization;
+        private SQLJoinMobileLayout layout;
+        private Vector3 centerInBoard;
+        private float placedScale;
+        public bool Focused { get; private set; }
+
+        public void ToggleFocus()
+        {
+            if (placedVisualization && placedAnchor) Focused = !Focused;
+        }
+
+        private void LateUpdate()
+        {
+            if (!controller || !arCamera) return;
+            if (State != PlacementState.Placed)
+            {
+                controller.ShowPlacementHint(ARSession.state == ARSessionState.Unsupported
+                    ? "AR unavailable. Choose Menu, then SQL joins > Screen."
+                    : ARSession.state != ARSessionState.SessionTracking
+                        ? "Waiting for camera tracking. Check camera access and scan a well-lit table."
+                        : feedback);
+                return;
+            }
+            if (!placedVisualization || !placedAnchor) return;
+            var board = placedVisualization.transform;
+            Vector3 center = placedAnchor.transform.position;
+            float depth = Mathf.Max(.25f, arCamera.WorldToScreenPoint(center).z);
+            if (Focused) depth = 1f;
+            var area = layout ? layout.BoardArea : arCamera.pixelRect;
+            if (area.width <= 0 || area.height <= 0) return;
+            var min = arCamera.ScreenToWorldPoint(new Vector3(area.xMin, area.yMin, depth));
+            var max = arCamera.ScreenToWorldPoint(new Vector3(area.xMax, area.yMax, depth));
+            var span = arCamera.transform.InverseTransformVector(max - min);
+            float fit = .94f * Mathf.Min(Mathf.Abs(span.x) / SQLJoinMobileLayout.BoardWidth,
+                Mathf.Abs(span.y) / SQLJoinMobileLayout.BoardHeight);
+            if (fit <= 0) return;
+            if (!Focused && placedScale <= 0) placedScale = Mathf.Min(visualizationScale, fit);
+            if (Focused) center = (min + max) * .5f;
+            // Keep the text parallel to the camera even when looking straight down.
+            // Rotate around the table center instead of swinging around the prefab's foot.
+            board.rotation = arCamera.transform.rotation;
+            board.localScale = Vector3.one * (Focused ? fit : placedScale);
+            board.position = center - board.TransformVector(centerInBoard);
+        }
         private int operationVersion;
         private string lastReadiness;
         private const string LogPrefix = "[SQLJoinARPlacement] ";
@@ -135,13 +179,10 @@ namespace ARSQLExplorer.SQLJoin
                 visualization = Instantiate(visualizationPrefab, anchor.transform, false);
                 Debug.Log(LogPrefix + "Attempt " + version + ": prefab instantiated.", this);
                 visualization.transform.localPosition = Vector3.zero;
-                visualization.transform.localScale = Vector3.one * Mathf.Max(0.01f, visualizationScale);
-                // Text faces local -Z; point that side toward the camera, keeping the board upright.
-                Vector3 awayFromCamera = Vector3.ProjectOnPlane(anchor.transform.position - arCamera.transform.position, Vector3.up);
-                if (awayFromCamera.sqrMagnitude < 0.0001f)
-                    awayFromCamera = Vector3.ProjectOnPlane(arCamera.transform.forward, Vector3.up);
-                if (awayFromCamera.sqrMagnitude < 0.0001f) awayFromCamera = Vector3.forward;
-                visualization.transform.rotation = Quaternion.LookRotation(awayFromCamera, Vector3.up);
+                layout = controller.GetComponent<SQLJoinMobileLayout>();
+                centerInBoard = visualization.transform.InverseTransformPoint(
+                    visualization.Students.transform.parent.TransformPoint(SQLJoinMobileLayout.BoardCenter));
+                placedScale = 0;
                 stage = "Binding";
                 Debug.Log(LogPrefix + "Attempt " + version + ": BindVisualization start.", this);
                 bool bound = controller.BindVisualization(visualization);
@@ -217,10 +258,5 @@ namespace ARSQLExplorer.SQLJoin
             RemoveAnchor(placedAnchor);
         }
 
-        private void OnGUI()
-        {
-            if (State == PlacementState.Placed) return;
-            GUI.Label(new Rect(16, Screen.height - 42, Screen.width - 32, 38), feedback);
-        }
     }
 }

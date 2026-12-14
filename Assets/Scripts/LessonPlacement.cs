@@ -58,6 +58,13 @@ public sealed class LessonPlacement : MonoBehaviour
             return;
         }
         if (!rays || !planes || !anchors || !viewer || !EventSystem.current) return;
+        if (ARSession.state != ARSessionState.SessionTracking)
+        {
+            status.text = "Waiting for tracking. Check camera access and scan a well-lit table.";
+            return;
+        }
+        if (status.text.StartsWith("Waiting for tracking") || status.text.StartsWith("AR unavailable"))
+            status.text = "Scan a table or floor, then tap the surface.";
         var touch = Touchscreen.current;
         if (touch == null || !touch.primaryTouch.press.wasPressedThisFrame) return;
         var point = touch.primaryTouch.position.ReadValue();
@@ -92,12 +99,8 @@ public sealed class LessonPlacement : MonoBehaviour
             }
             if (!result.status.IsSuccess() || !result.value) return;
             anchor = result.value;
-            Vector3 away = Vector3.ProjectOnPlane(anchor.transform.position - viewer.transform.position, Vector3.up);
-            if (away.sqrMagnitude < .001f) away = Vector3.forward;
-            float scale = Mathf.Clamp(Vector3.Distance(viewer.transform.position, pose.position) * .034f, .014f, .06f);
             board.SetParent(anchor.transform, false);
-            board.localScale = Vector3.one * scale;
-            board.SetPositionAndRotation(anchor.transform.position + Vector3.up * (5 * scale), Quaternion.LookRotation(away));
+            board.GetComponent<LessonBoardFrame>().Attach(viewer, anchor.transform);
             board.gameObject.SetActive(true);
             status.transform.parent.gameObject.SetActive(false);
         }

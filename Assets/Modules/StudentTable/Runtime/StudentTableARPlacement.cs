@@ -22,6 +22,7 @@ namespace ARSQLExplorer.StudentTable
         [SerializeField, Min(0.01f)] private float visualizationScale = 0.65f;
 
         public PlacementState State { get; private set; }
+        public LessonBoardFrame Frame { get; private set; }
         private readonly List<ARRaycastHit> hits = new List<ARRaycastHit>();
         private readonly List<RaycastResult> uiHits = new List<RaycastResult>();
         private ARAnchor placedAnchor;
@@ -135,13 +136,9 @@ namespace ARSQLExplorer.StudentTable
                 visualization = Instantiate(visualizationPrefab, anchor.transform, false);
                 Debug.Log(LogPrefix + "Attempt " + version + ": prefab instantiated.", this);
                 visualization.transform.localPosition = Vector3.zero;
-                visualization.transform.localScale = Vector3.one * Mathf.Max(0.01f, visualizationScale);
-                // Flat XZ table: keep the header (+Z) away from the viewer so rows read top to bottom.
-                Vector3 awayFromCamera = Vector3.ProjectOnPlane(anchor.transform.position - arCamera.transform.position, Vector3.up);
-                if (awayFromCamera.sqrMagnitude < 0.0001f)
-                    awayFromCamera = Vector3.ProjectOnPlane(arCamera.transform.forward, Vector3.up);
-                if (awayFromCamera.sqrMagnitude < 0.0001f) awayFromCamera = Vector3.forward;
-                visualization.transform.rotation = Quaternion.LookRotation(awayFromCamera, Vector3.up);
+                Frame = visualization.AddComponent<LessonBoardFrame>();
+                Frame.Configure(arCamera, null, controller.InfoPanel);
+                Frame.Attach(arCamera, anchor.transform, true, visualizationScale);
                 stage = "Binding";
                 Debug.Log(LogPrefix + "Attempt " + version + ": BindTable start.", this);
                 bool bound = controller.BindTable(visualization.transform);
@@ -217,10 +214,14 @@ namespace ARSQLExplorer.StudentTable
             RemoveAnchor(placedAnchor);
         }
 
-        private void OnGUI()
+        private void LateUpdate()
         {
             if (State == PlacementState.Placed) return;
-            GUI.Label(new Rect(16, Screen.height - 42, Screen.width - 32, 38), feedback);
+            controller.ShowPlacementHint(ARSession.state == ARSessionState.Unsupported
+                ? "AR unavailable. Open Menu and choose Screen."
+                : ARSession.state != ARSessionState.SessionTracking
+                    ? "Waiting for camera tracking. Check camera access and scan a well-lit table."
+                    : feedback);
         }
     }
 }

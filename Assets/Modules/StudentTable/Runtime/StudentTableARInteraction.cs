@@ -28,7 +28,28 @@ public sealed class StudentTableARInteraction : MonoBehaviour
         textMaterial.SetColor("_FaceColor", Color.white);
         infoText.fontSharedMaterial = textMaterial;
         infoText.color = new Color(0.07f, 0.12f, 0.16f);
+        infoText.alignment = TextAlignmentOptions.Center;
+        infoText.fontSizeMax = 32;
+        infoText.rectTransform.sizeDelta = new Vector2(-30, -10);
         infoText.text = "Scan a horizontal surface, then tap to place the Student Table.";
+    }
+
+    private void LateUpdate()
+    {
+        // Keep a two-line footer inside the phone's safe area in landscape.
+        Rect safe = Screen.safeArea;
+        var screen = new Vector2(Screen.width, Screen.height);
+        var panel = InfoPanel;
+        panel.anchorMin = (safe.min + safe.size * new Vector2(.012f, .015f)) / screen;
+        panel.anchorMax = (safe.min + safe.size * new Vector2(.988f, .165f)) / screen;
+        panel.offsetMin = panel.offsetMax = Vector2.zero;
+    }
+
+    public RectTransform InfoPanel => infoText.transform.parent as RectTransform;
+
+    public void ShowPlacementHint(string message)
+    {
+        if (!tableRoot && infoText && infoText.text != message) infoText.text = message;
     }
 
     public bool BindTable(Transform root)
@@ -36,6 +57,11 @@ public sealed class StudentTableARInteraction : MonoBehaviour
         if (root == null || arCamera == null || infoText == null || !isActiveAndEnabled) return false;
         ClearSelection();
         tableRoot = root;
+        foreach (var label in root.GetComponentsInChildren<TextMeshPro>())
+        {
+            label.fontSharedMaterial = textMaterial;
+            label.color = label.text == "Name" || label.text == "Age" ? Color.white : Color.black;
+        }
         bindFrame = Time.frameCount;
         if (infoText != null)
             infoText.text = "Tap a cell in the Student Table to learn about primary keys, records, and attributes.";
@@ -86,24 +112,8 @@ public sealed class StudentTableARInteraction : MonoBehaviour
             return;
         }
 
-        string cellName = cell.cellName;
-
-        if (cell.isPrimaryKey)
-        {
-            infoText.text =
-                "Selected: " + cellName + "\n\n" +
-                "PRIMARY KEY\n" +
-                "A primary key uniquely identifies each record " +
-                "in a relational database table.";
-        }
-        else
-        {
-            infoText.text =
-                "Selected: " + cellName + "\n\n" +
-                "RELATIONAL DATABASE\n" +
-                "This is a cell in the Students table. " +
-                "Each row represents a student record, " +
-                "and each column represents an attribute.";
-        }
+        infoText.text = cell.isPrimaryKey
+            ? cell.cellName + "   /   Primary key\nStudent_ID uniquely identifies each student."
+            : cell.cellName + "   /   Student record\nEach row represents one student. Each column describes an attribute.";
     }
 }

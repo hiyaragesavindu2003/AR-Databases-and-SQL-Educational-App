@@ -22,6 +22,24 @@ namespace ARSQLExplorer.SQLJoin
         private Rect safeArea;
         private RectTransform queryPanel;
         private Material uiTextMaterial;
+        private Camera screenCamera;
+
+        // Full five-row JOIN bounds, including the three titles and cell edges.
+        public const float BoardWidth = 11.2f, BoardHeight = 9f;
+        public static readonly Vector3 BoardCenter = new Vector3(.8f, -1.25f, 0);
+
+        public Rect BoardArea
+        {
+            get
+            {
+                var area = Screen.safeArea;
+                float scale = scaler.GetComponent<Canvas>().scaleFactor;
+                area.yMin += bottomPanel.rect.height * scale;
+                area.yMax -= topPanel.rect.height * scale;
+                area.xMin += area.width * .09f; // Menu and Focus
+                return area;
+            }
+        }
 
         public void Configure(CanvasScaler canvasScaler, RectTransform controls, Button[] joinButtons,
             Button next, Button showAll, Button reset, TextMeshProUGUI statusText,
@@ -29,6 +47,7 @@ namespace ARSQLExplorer.SQLJoin
             RectTransform explanationPanel, TextMeshProUGUI explanationText)
         {
             scaler = canvasScaler;
+            if (Camera.main && Camera.main.orthographic) screenCamera = Camera.main;
             topPanel = controls;
             bottomPanel = explanationPanel;
             joins = joinButtons;
@@ -69,6 +88,14 @@ namespace ARSQLExplorer.SQLJoin
         {
             if (safeRoot != null && (screenWidth != Screen.width || screenHeight != Screen.height || safeArea != Screen.safeArea))
                 Refresh();
+            if (!screenCamera || !safeRoot) return;
+            var area = BoardArea;
+            if (area.height <= 0 || area.width <= 0) return;
+            float units = Mathf.Max(BoardHeight / area.height, BoardWidth / area.width) * 1.04f;
+            screenCamera.orthographicSize = units * Screen.height * .5f;
+            Vector2 offset = area.center - new Vector2(Screen.width, Screen.height) * .5f;
+            screenCamera.transform.position = new Vector3(BoardCenter.x - offset.x * units,
+                BoardCenter.y - offset.y * units, screenCamera.transform.position.z);
         }
 
         private void Refresh()
@@ -105,7 +132,7 @@ namespace ARSQLExplorer.SQLJoin
             float statusTop = actionTop + buttonHeight + gap;
             float statusHeight = portrait ? 72 : 36;
             float queryTop = statusTop + statusHeight + gap;
-            float queryHeight = portrait ? 236 : 156;
+            float queryHeight = portrait ? 236 : 84;
             Slot(status.rectTransform, 0, 1, statusTop, statusHeight);
             Slot(queryPanel, 0, 1, queryTop, queryHeight);
             query.rectTransform.anchorMin = Vector2.zero;

@@ -58,6 +58,20 @@ public sealed class ExplorerMenu : MonoBehaviour
         Layout();
         if (lesson < 0) { Menu(); return; }
         Action(safe, "Menu", 0, .46f, .078f, .55f, Back);
+        if (lesson == 0) studentPlacement = FindFirstObjectByType<ARSQLExplorer.StudentTable.StudentTableARPlacement>();
+        if (lesson == 1)
+            joinPlacement = FindFirstObjectByType<ARSQLExplorer.SQLJoin.SQLJoinARPlacement>();
+        if (studentPlacement || joinPlacement || (lesson >= 2 && useAR))
+        {
+            Action(safe, "Focus", 0, .35f, .078f, .44f, () =>
+            {
+                if (joinPlacement) joinPlacement.ToggleFocus();
+                else if (frame) frame.ToggleFocus();
+            });
+            focusButton = safe.Find("Focus").GetComponent<Button>();
+            focusLabel = focusButton.GetComponentInChildren<Text>();
+            focusButton.gameObject.SetActive(false);
+        }
         if (lesson < 2) return;
         var controls = GameObject.Find(lesson == 4 ? "TransactionCanvas" : Titles[lesson] + "Canvas");
         if (controls)
@@ -66,16 +80,23 @@ public sealed class ExplorerMenu : MonoBehaviour
             scale.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             lessonControls = controls.transform;
         }
-        if (!useAR) return;
         var model = GameObject.Find(Models[lesson]);
         if (!model || !Camera.main) return;
+        frame = model.AddComponent<LessonBoardFrame>();
+        frame.Configure(Camera.main, null, null);
+        if (!useAR) return;
         var hint = Box(safe, "Placement", .2f, .66f, .8f, .75f, Navy);
         var status = Label(hint, "Starting AR...", 29);
         var placement = gameObject.AddComponent<LessonPlacement>();
         placement.Begin(model, Camera.main, status);
-        Action(safe, "Move", 0, .35f, .078f, .44f, placement.ResetPlacement);
+        Action(safe, "Move", 0, .24f, .078f, .33f, placement.ResetPlacement);
     }
 
+    ARSQLExplorer.SQLJoin.SQLJoinARPlacement joinPlacement;
+    ARSQLExplorer.StudentTable.StudentTableARPlacement studentPlacement;
+    LessonBoardFrame frame;
+    Button focusButton;
+    Text focusLabel;
     Transform lessonControls;
     void Layout()
     {
@@ -89,12 +110,23 @@ public sealed class ExplorerMenu : MonoBehaviour
     void LateUpdate()
     {
         Layout();
+        if (studentPlacement) frame = studentPlacement.Frame;
+        if (focusButton)
+        {
+            bool visible = joinPlacement ? joinPlacement.State ==
+                ARSQLExplorer.SQLJoin.SQLJoinARPlacement.PlacementState.Placed : frame && frame.Placed;
+            focusButton.gameObject.SetActive(visible);
+            if (visible) focusLabel.text = (joinPlacement ? joinPlacement.Focused : frame.Focused) ? "Anchor" : "Focus";
+        }
         if (!lessonControls) return;
         var scaler = lessonControls.GetComponent<CanvasScaler>();
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         float scale = Mathf.Min(safe.rect.width / 1600f, safe.rect.height / 900f);
+        RectTransform header = null, footer = null;
         foreach (RectTransform panel in lessonControls)
         {
+            if (panel.anchorMax.y > .5f) header = panel;
+            else footer = panel;
             panel.anchorMin = panel.anchorMax = new Vector2(.5f, panel.anchorMax.y);
             panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 1920);
             panel.localScale = Vector3.one * Mathf.Min(1, scale);
@@ -103,6 +135,7 @@ public sealed class ExplorerMenu : MonoBehaviour
             panel.anchoredPosition = new Vector2((area.center.x - Screen.width * .5f) / factor,
                 (panel.anchorMax.y > .5f ? area.yMax - Screen.height : area.yMin) / factor);
         }
+        if (frame) frame.SetPanels(header, footer);
     }
 
     void Update()
