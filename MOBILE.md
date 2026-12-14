@@ -1,6 +1,6 @@
 # AR SQL Explorer
 
-Open this checkout with Unity 6000.6.6f1. Open **Assets/Scenes/Home.unity**, enter Play Mode and select **Choose a lesson**. Select **Screen** for SQL joins, normalization, indexing or transactions. The student table uses AR.
+Open this checkout with Unity 6000.6.6f1. Open **Assets/Scenes/Home.unity**, enter Play Mode and select **Choose a lesson**. Select **Screen** or **AR** for any lesson. In Student table screen mode, select a column heading or value to inspect it. **Reset** clears the selection.
 
 In each lesson, **Menu** returns to the lesson picker. **Home** returns to the opening screen. The Android back button follows the same path.
 

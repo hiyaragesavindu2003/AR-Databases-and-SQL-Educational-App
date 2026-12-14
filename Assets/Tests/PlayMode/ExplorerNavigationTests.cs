@@ -58,6 +58,14 @@ public sealed class ExplorerNavigationTests
         yield return null;
         Press("Choose a lesson");
         Assert.IsNotNull(GameObject.Find("Student table/AR"));
+        Press("Student table/Screen");
+        Press("Students/Student_ID");
+        StringAssert.Contains("unique ID", GameObject.Find("Explanation/Label").GetComponent<Text>().text);
+        Press("Students/102");
+        StringAssert.Contains("Nimal, age 21", GameObject.Find("Explanation/Label").GetComponent<Text>().text);
+        Press("Reset");
+        Assert.IsNotNull(GameObject.Find("Students/Amal"));
+        Press("Menu");
         foreach (var name in new[] { "SQL joins", "Normalization", "Indexing", "Transactions" })
         {
             Assert.IsNotNull(GameObject.Find(name + "/AR"));

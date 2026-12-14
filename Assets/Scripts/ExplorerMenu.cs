@@ -19,6 +19,7 @@ public sealed class ExplorerMenu : MonoBehaviour
     RectTransform safe;
     Font font;
     bool loading;
+    bool studentScreen;
     int lesson;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -111,6 +112,7 @@ public sealed class ExplorerMenu : MonoBehaviour
 
     void Back()
     {
+        if (studentScreen) { Menu(); return; }
         if (lesson >= 0) { showList = true; Load("Home"); }
         else if (showList) { showList = false; Menu(); }
         else Application.Quit();
@@ -123,9 +125,70 @@ public sealed class ExplorerMenu : MonoBehaviour
         SceneManager.LoadSceneAsync(target);
     }
 
-    void Menu()
+    void ClearPage()
     {
         foreach (Transform child in safe) { child.gameObject.SetActive(false); Destroy(child.gameObject); }
+    }
+
+    void StudentTable()
+    {
+        ClearPage();
+        studentScreen = true;
+        Action(safe, "Menu", .05f, .85f, .18f, .95f, Back);
+        Label(Box(safe, "Title", .21f, .83f, .79f, .97f), "Student table", 54);
+        Action(safe, "Reset", .82f, .85f, .95f, .95f, StudentTable);
+        var info = Box(safe, "Inspector", .05f, .06f, .95f, .265f, Slate);
+        var heading = Label(Box(info, "Concept", .03f, .54f, .97f, .93f), "3 records   /   3 attributes", 34, Mint);
+        var body = Label(Box(info, "Explanation", .03f, .07f, .97f, .53f),
+            "Select a column heading or a value to explore the table.", 31);
+        // Row order matches the StudentTable_AR_Visualization prefab.
+        string[,] cells = {
+            { "Student_ID", "Name", "Age" },
+            { "101", "Amal", "22" },
+            { "102", "Nimal", "21" },
+            { "103", "Kamal", "23" }
+        };
+        string[] descriptions = {
+            "Each student needs a unique ID. Two students can share a name, but never an ID.",
+            "Name is a text attribute. Different students can have the same name.",
+            "Age is a numeric attribute. Several students can have the same age."
+        };
+        var grid = Box(safe, "Students", .05f, .31f, .95f, .8f);
+        Button selected = null;
+        Color header = new Color32(36, 75, 96, 255);
+        for (int row = 0; row < 4; row++)
+        for (int col = 0; col < 3; col++)
+        {
+            int r = row, c = col;
+            float x = c / 3f, y = .75f - r * .25f;
+            string value = cells[r, c];
+            var cell = Box(grid, value, x, y, x + .33f, y + .24f, r == 0 ? header : Slate);
+            var button = cell.gameObject.AddComponent<Button>();
+            button.targetGraphic = cell.GetComponent<Image>();
+            var label = Label(cell, value, 36);
+            if (r == 0) label.fontStyle = FontStyle.Bold;
+            button.onClick.AddListener(() =>
+            {
+                if (selected)
+                {
+                    selected.targetGraphic.color = selected.transform.GetSiblingIndex() < 3 ? header : Slate;
+                    selected.GetComponentInChildren<Text>().color = Color.white;
+                }
+                selected = button;
+                button.targetGraphic.color = Mint;
+                label.color = Navy;
+                heading.text = (c == 0 ? "Primary key" : "Attribute") + "   /   " + cells[0, c];
+                body.text = r == 0 ? descriptions[c] :
+                    $"Record {r} contains {cells[r, 1]}, age {cells[r, 2]}. " +
+                    (c == 0 ? $"ID {value} uniquely identifies this record." : $"The {cells[0, c]} value is {value}.");
+            });
+        }
+    }
+
+    void Menu()
+    {
+        studentScreen = false;
+        ClearPage();
         if (!showList)
         {
             Label(Box(safe, "Series", .1f, .69f, .9f, .77f), "DATABASE LAB    /    05 LESSONS", 30, Mint);
@@ -144,8 +207,12 @@ public sealed class ExplorerMenu : MonoBehaviour
             Label(Box(row, "Number", 0, 0, .08f, 1), "0" + (i + 1), 34, Mint);
             Label(Box(row, "Name", .08f, 0, .33f, 1), Titles[i], 36).alignment = TextAnchor.MiddleLeft;
             Label(Box(row, "Aim", .33f, 0, .69f, 1), Details[i], 27).alignment = TextAnchor.MiddleLeft;
-            if (i > 0) Action(row, "Screen", .7f, .15f, .84f, .85f,
-                () => { useAR = false; Load(n == 1 ? "SQLJoin_EditorTest" : Lessons[n]); });
+            Action(row, "Screen", .7f, .15f, .84f, .85f, () =>
+            {
+                useAR = false;
+                if (n == 0) StudentTable();
+                else Load(n == 1 ? "SQLJoin_EditorTest" : Lessons[n]);
+            });
             Action(row, "AR", .86f, .15f, .98f, .85f, () => { useAR = true; Load(Lessons[n]); });
         }
     }
